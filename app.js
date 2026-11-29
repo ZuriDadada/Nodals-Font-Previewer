@@ -197,6 +197,10 @@ fontUpload.addEventListener("change", async (event) => {
         for (const file of files) {
             if (/\.zip$/i.test(file.name)) {
                 await loadZip(file, file.name);
+
+            } else if (/\.7z$/i.test(file.name)) {
+                await load7z(file, file.name);
+
             } else {
                 const fontName = file.name.replace(/\.[^/.]+$/, "");
 
