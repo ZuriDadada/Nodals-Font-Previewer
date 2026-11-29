@@ -123,9 +123,11 @@ async function load7z(file, fileName = "遠端 7z") {
     let archive;
 
     try {
+        loadFontURLStatus.textContent = "正在開啟 7z……";
         archive = await Archive.open(file);
 
         // List archive contents without extracting everything
+        loadFontURLStatus.textContent = "正在讀取 7z 目錄……";
         const entries = await archive.getFilesArray();
 
         const fontEntries = entries.filter(entry => {
@@ -151,6 +153,8 @@ async function load7z(file, fileName = "遠端 7z") {
         let loadedCount = 0;
 
         for (const entry of fontEntries) {
+            loadFontURLStatus.textContent =
+                `正在解壓縮：${entry.file.name}`;
             const fontFile = await entry.file.extract();
 
             const fontName = fontFile.name.replace(
