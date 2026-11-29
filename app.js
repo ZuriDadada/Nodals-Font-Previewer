@@ -210,53 +210,55 @@ loadFontURLButton.addEventListener("click", async () => {
 
             throw new Error(message);
         }
-            // Download with progress monitoring
 
-            const reader = response.body.getReader();
-            const contentLength = Number(
-                response.headers.get("Content-Length")
-            );
+        // Download with progress monitoring
 
-            const total = contentLength > 0 ? contentLength : null;
+        const reader = response.body.getReader();
+        const contentLength = Number(
+            response.headers.get("Content-Length")
+        );
 
-let received = 0;
-const chunks = [];
+        const total = contentLength > 0 ? contentLength : null;
 
-while (true) {
-    const { done, value } = await reader.read();
+        let received = 0;
+        const chunks = [];
 
-    if (done) {
-        break;
-    }
+        while (true) {
+            const { done, value } = await reader.read();
 
-    chunks.push(value);
-    received += value.length;
+            if (done) {
+                break;
+            }
 
-    const downloaded = (
-        received / (1024 * 1024)
-    ).toFixed(2);
+            chunks.push(value);
+            received += value.length;
 
-    if (total) {
-        const totalMB = (
-            total / (1024 * 1024)
-        ).toFixed(2);
+            const downloaded = (
+                received / (1024 * 1024)
+            ).toFixed(2);
 
-        const percentage = (
-            received / total * 100
-        ).toFixed(1);
+            if (total) {
+                const totalMB = (
+                    total / (1024 * 1024)
+                ).toFixed(2);
 
-        loadFontURLStatus.textContent =
-            `下載中：${downloaded} / ${totalMB} MiB（${percentage}%）`;
-    } else {
-        loadFontURLStatus.textContent =
-            `下載中：已接收 ${downloaded} MiB`;
-    }
-}
+                const percentage = (
+                    received / total * 100
+                ).toFixed(1);
 
-const blob = new Blob(chunks, {
-    type: response.headers.get("Content-Type") ||
-        "application/octet-stream"
-});
+                loadFontURLStatus.textContent =
+                    `下載中：${downloaded} / ${totalMB} MiB（${percentage}%）`;
+            } else {
+                loadFontURLStatus.textContent =
+                    `下載中：已接收 ${downloaded} MiB`;
+            }
+        }
+
+        const blob = new Blob(chunks, {
+            type: response.headers.get("Content-Type") ||
+                "application/octet-stream"
+        });
+
         if (/\.zip$/i.test(fileName)) {
             await loadZip(blob, fileName);
 
