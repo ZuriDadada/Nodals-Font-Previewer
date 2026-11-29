@@ -143,6 +143,9 @@ const fontURL = document.getElementById("font-url");
 const loadFontURLButton = document.getElementById("load-font-url");
 const loadFontURLStatus = document.getElementById("font-url-status");
 
+const downloadProxy =
+    "https://nodals-files-downloader.pages.dev/api/download";
+
 loadFontURLButton.addEventListener("click", async () => {
     const url = fontURL.value.trim();
 
@@ -165,15 +168,47 @@ loadFontURLButton.addEventListener("click", async () => {
             parsedURL.pathname.split("/").pop()
         );
 
-        const fontName = fileName.replace(/\.[^/.]+$/, "") || "遠端字體";
+        const fontName =
+            fileName.replace(/\.[^/.]+$/, "") || "遠端字體";
 
         loadFontURLStatus.textContent = "正在載入……";
         loadFontURLButton.disabled = true;
 
-        const response = await fetch(parsedURL.href);
+        // Use the proxy for supported GitHub hosts.
+        const githubHosts = [
+            "github.com",
+            "www.github.com",
+            "raw.githubusercontent.com",
+            "codeload.github.com",
+            "gist.githubusercontent.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com"
+        ];
+
+        const useProxy = githubHosts.includes(
+            parsedURL.hostname.toLowerCase()
+        );
+
+        const downloadURL = useProxy
+            ? `${downloadProxy}?url=${encodeURIComponent(parsedURL.href)}`
+            : parsedURL.href;
+
+        const response = await fetch(downloadURL);
 
         if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
+            let message = `HTTP ${response.status}`;
+
+            try {
+                const data = await response.json();
+
+                if (data.error) {
+                    message = data.error;
+                }
+            } catch {
+                // Keep the original HTTP error.
+            }
+
+            throw new Error(message);
         }
 
         const blob = await response.blob();
@@ -195,17 +230,15 @@ loadFontURLButton.addEventListener("click", async () => {
         loadFontURLStatus.textContent = "字體載入成功！";
         fontURL.value = "";
 
+    } catch (error) {
+        loadFontURLStatus.textContent =
+            `載入失敗：${error.message}`;
 
-        } catch (error) {
-            loadFontURLStatus.textContent =
-                `載入失敗：${error.message}`;
+        console.error("Failed to load remote font:", error);
 
-            console.error("Failed to load remote font:", error);
-
-        } finally {
-            loadFontURLButton.disabled = false;
-               }
-    
+    } finally {
+        loadFontURLButton.disabled = false;
+    }
 });
 
 // Update font list
