@@ -210,9 +210,53 @@ loadFontURLButton.addEventListener("click", async () => {
 
             throw new Error(message);
         }
+            // Download with progress monitoring
 
-        const blob = await response.blob();
+            const reader = response.body.getReader();
+            const contentLength = Number(
+                response.headers.get("Content-Length")
+            );
 
+            const total = contentLength > 0 ? contentLength : null;
+
+let received = 0;
+const chunks = [];
+
+while (true) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+        break;
+    }
+
+    chunks.push(value);
+    received += value.length;
+
+    const downloaded = (
+        received / (1024 * 1024)
+    ).toFixed(2);
+
+    if (total) {
+        const totalMB = (
+            total / (1024 * 1024)
+        ).toFixed(2);
+
+        const percentage = (
+            received / total * 100
+        ).toFixed(1);
+
+        loadFontURLStatus.textContent =
+            `下載中：${downloaded} / ${totalMB} MiB（${percentage}%）`;
+    } else {
+        loadFontURLStatus.textContent =
+            `下載中：已接收 ${downloaded} MiB`;
+    }
+}
+
+const blob = new Blob(chunks, {
+    type: response.headers.get("Content-Type") ||
+        "application/octet-stream"
+});
         if (/\.zip$/i.test(fileName)) {
             await loadZip(blob, fileName);
 
