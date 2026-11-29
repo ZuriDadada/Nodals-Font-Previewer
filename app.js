@@ -110,6 +110,82 @@ async function loadZip(file, fileName = "遠端 ZIP") {
     }
 }
 
+// Load fonts from 7z
+
+async function load7z(file, fileName = "遠端 7z") {
+    const maxArchiveSize = 100 * 1024 * 1024;
+    const maxExtractedSize = 500 * 1024 * 1024;
+
+    if (file.size > maxArchiveSize) {
+        throw new Error("7z 檔案超過 100 MB");
+    }
+
+    let archive;
+
+    try {
+        archive = await Archive.open(file);
+
+        // List archive contents without extracting everything
+        const entries = await archive.getFilesArray();
+
+        const fontEntries = entries.filter(entry => {
+            return (
+                entry.file &&
+                /\.(ttf|otf|woff2?)$/i.test(entry.file.name)
+            );
+        });
+
+        if (fontEntries.length === 0) {
+            throw new Error("7z 中找不到支援的字體檔案");
+        }
+
+        // Check total font size
+        const totalSize = fontEntries.reduce((total, entry) => {
+            return total + entry.file.size;
+        }, 0);
+
+        if (totalSize > maxExtractedSize) {
+            throw new Error("解壓縮後的字體總大小超過 500 MB");
+        }
+
+        let loadedCount = 0;
+
+        for (const entry of fontEntries) {
+            const fontFile = await entry.file.extract();
+
+            const fontName = fontFile.name.replace(
+                /\.[^/.]+$/,
+                ""
+            );
+
+            const loaded = await loadFont(
+                fontFile,
+                fontName,
+                fontFile
+            );
+
+            if (!loaded) {
+                throw new Error(
+                    `字體載入失敗或已存在：${fontName}`
+                );
+            }
+
+            loadedCount++;
+        }
+
+        return loadedCount;
+
+    } catch (error) {
+        console.error("Failed to load 7z:", fileName, error);
+        throw error;
+
+    } finally {
+        if (archive) {
+            await archive.close();
+        }
+    }
+}
+
 // Upload fonts
 
 fontUpload.addEventListener("change", async (event) => {
