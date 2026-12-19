@@ -529,31 +529,8 @@ loadFontURLButton.addEventListener("click", async () => {
         loadFontURLButton.disabled = false;
     }
 });
-
 // ==========================================
 // 5. UI Updates and Interactions
-// ==========================================
-
-//  {
-            throw new Error("Font loading failed or already exists");
-        }
-
-        loadFontURLStatus.textContent = "Font loaded successfully!";
-        fontURL.value = "";
-
-    } catch (error) {
-        loadFontURLStatus.textContent =
-            `Load failed: ${error.message}`;
-
-        console.error("Failed to load remote font:", error);
-
-    } finally {
-        loadFontURLButton.disabled = false;
-    }
-});
-
-// ==========================================
-// UI Updates and Interactions
 // ==========================================
 
 // Update font list
@@ -561,7 +538,7 @@ function updateFontList() {
     fontList.replaceChildren();
 
     if (loadedFonts.length === 0) {
-        fontList.textContent = "No fonts loaded yet";
+        fontList.textContent = translations[currentLang].noFontsLoaded;
         return;
     }
 
@@ -574,37 +551,27 @@ function updateFontList() {
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-font";
-        deleteButton.textContent = "Delete";
+        deleteButton.textContent = translations[currentLang].deleteFont;
         deleteButton.dataset.fontName = font.name;
 
         item.appendChild(name);
         item.appendChild(deleteButton);
-
         fontList.appendChild(item);
     });
 }
 
 // Delete loaded font
 fontList.addEventListener("click", event => {
-    if (!event.target.matches(".delete-font")) {
-        return;
-    }
+    if (!event.target.matches(".delete-font")) return;
 
     const fontName = event.target.dataset.fontName;
+    const index = loadedFonts.findIndex(font => font.name === fontName);
 
-    const index = loadedFonts.findIndex(
-        font => font.name === fontName
-    );
-
-    if (index === -1) {
-        return;
-    }
+    if (index === -1) return;
 
     const font = loadedFonts[index];
-
     document.fonts.delete(font.fontFace);
     URL.revokeObjectURL(font.objectURL);
-
     loadedFonts.splice(index, 1);
 
     updateFontList();
@@ -616,12 +583,11 @@ fontList.addEventListener("click", event => {
 function updateFontSelects() {
     document.querySelectorAll(".font-select").forEach(select => {
         const selectedFont = select.value;
-
         select.replaceChildren();
 
         const defaultOption = document.createElement("option");
         defaultOption.value = "";
-        defaultOption.textContent = "Select a font";
+        defaultOption.textContent = translations[currentLang].selectFontOption;
         select.appendChild(defaultOption);
 
         loadedFonts.forEach(font => {
@@ -631,9 +597,7 @@ function updateFontSelects() {
             select.appendChild(option);
         });
 
-        select.value = loadedFonts.some(font => font.name === selectedFont)
-            ? selectedFont
-            : "";
+        select.value = loadedFonts.some(font => font.name === selectedFont) ? selectedFont : "";
     });
 }
 
@@ -651,13 +615,8 @@ function updatePreview() {
         const textarea = block.querySelector("textarea");
 
         const previewText = document.createElement("p");
-
-        previewText.textContent = textarea.value;
-
-        previewText.style.fontFamily = fontSelect.value
-            ? `"${fontSelect.value}"`
-            : "inherit";
-
+        previewText.textContent = textarea.value || translations[currentLang].previewAreaPlaceholder;
+        previewText.style.fontFamily = fontSelect.value ? `"${fontSelect.value}"` : "inherit";
         previewText.style.fontSize = `${fontSize.value}px`;
         previewText.style.fontWeight = fontWeight.value;
 
@@ -670,9 +629,7 @@ document.addEventListener("input", event => {
     const target = event.target;
     const block = target.closest(".editor-block");
 
-    if (!block) {
-        return;
-    }
+    if (!block) return;
 
     if (target.matches(".font-size")) {
         block.querySelector(".font-size-number").value = target.value;
@@ -690,10 +647,7 @@ document.addEventListener("input", event => {
             block.querySelector(".font-weight").value = target.value;
         }
         updatePreview();
-    } else if (
-        target.matches(".font-select") ||
-        target.matches(".editor-block textarea")
-    ) {
+    } else if (target.matches(".font-select") || target.matches(".editor-block textarea")) {
         updatePreview();
     }
 });
@@ -705,10 +659,7 @@ document.addEventListener("change", event => {
         updatePreview();
     }
 
-    if (
-        target.matches(".font-size-number") ||
-        target.matches(".font-weight-number")
-    ) {
+    if (target.matches(".font-size-number") || target.matches(".font-weight-number")) {
         const block = target.closest(".editor-block");
         const range = target.matches(".font-size-number")
             ? block.querySelector(".font-size")
@@ -719,8 +670,6 @@ document.addEventListener("change", event => {
     }
 });
 
-// Add editor block
-
 // Create delete buttons
 function updateDeleteButtons() {
     document.querySelectorAll(".editor-block").forEach(block => {
@@ -729,8 +678,7 @@ function updateDeleteButtons() {
         if (!deleteButton) {
             deleteButton = document.createElement("button");
             deleteButton.className = "delete-block";
-            deleteButton.textContent = "Delete Block";
-
+            deleteButton.textContent = translations[currentLang].deleteBlock;
             block.appendChild(deleteButton);
         }
     });
@@ -761,13 +709,12 @@ editorBlocksContainer.addEventListener("click", event => {
     if (event.target.matches(".delete-block")) {
         const blocks = document.querySelectorAll(".editor-block");
 
-        // Keep at least one editor block
-        if (blocks.length <= 1) {
-            return;
-        }
+        if (blocks.length <= 1) return;
 
         event.target.closest(".editor-block").remove();
-
         updatePreview();
     }
 });
+
+// Initialize default language
+setLanguage("en");
