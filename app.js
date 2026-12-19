@@ -4,16 +4,28 @@ Archive.init({
     workerUrl: "/worker-bundle.js"
 });
 
-// Font Manager
-
+// ==========================================
+// Global Variables and DOM Elements
+// ==========================================
 const fontUpload = document.getElementById("font-upload");
 const fontList = document.getElementById("font-list");
 const fontSelects = document.querySelectorAll(".font-select");
 
+const fontURL = document.getElementById("font-url");
+const loadFontURLButton = document.getElementById("load-font-url");
+const loadFontURLStatus = document.getElementById("font-url-status");
+
+const addBlockButton = document.getElementById("add-block");
+const editorBlocksContainer = document.getElementById("editor-blocks");
+
 const loadedFonts = [];
+const downloadProxy = "https://nodals-files-downloader.pages.dev/api/download";
+
+// ==========================================
+// Core Functions
+// ==========================================
 
 // Load a font
-
 async function loadFont(blob, fontName, file = null) {
     // Avoid duplicate fonts
     if (loadedFonts.some(font => font.name === fontName)) {
@@ -53,13 +65,12 @@ async function loadFont(blob, fontName, file = null) {
 }
 
 // Load fonts from ZIP
-
-async function loadZip(file, fileName = "遠端 ZIP") {
+async function loadZip(file, fileName = "Remote ZIP") {
     const maxZipSize = 100 * 1024 * 1024;
     const maxExtractedSize = 500 * 1024 * 1024;
 
     if (file.size > maxZipSize) {
-        throw new Error("ZIP 檔案超過 100 MB");
+        throw new Error("ZIP file exceeds 100 MB");
     }
 
     try {
@@ -73,7 +84,7 @@ async function loadZip(file, fileName = "遠端 ZIP") {
         });
 
         if (fontFiles.length === 0) {
-            throw new Error("ZIP 中找不到支援的字體檔案");
+            throw new Error("No supported font files found in ZIP");
         }
 
         // Check total uncompressed size
@@ -82,7 +93,7 @@ async function loadZip(file, fileName = "遠端 ZIP") {
         }, 0);
 
         if (totalSize > maxExtractedSize) {
-            throw new Error("解壓縮後的字體總大小超過 500 MB");
+            throw new Error("Total uncompressed font size exceeds 500 MB");
         }
 
         let loadedCount = 0;
@@ -96,7 +107,7 @@ async function loadZip(file, fileName = "遠端 ZIP") {
             const loaded = await loadFont(blob, fontName);
 
             if (!loaded) {
-                throw new Error(`字體載入失敗或已存在：${fontName}`);
+                throw new Error(`Font loading failed or already exists: ${fontName}`);
             }
 
             loadedCount++;
@@ -111,23 +122,22 @@ async function loadZip(file, fileName = "遠端 ZIP") {
 }
 
 // Load fonts from 7z
-
-async function load7z(file, fileName = "遠端 7z") {
+async function load7z(file, fileName = "Remote 7z") {
     const maxArchiveSize = 100 * 1024 * 1024;
     const maxExtractedSize = 500 * 1024 * 1024;
 
     if (file.size > maxArchiveSize) {
-        throw new Error("7z 檔案超過 100 MB");
+        throw new Error("7z file exceeds 100 MB");
     }
 
     let archive;
 
     try {
-        loadFontURLStatus.textContent = "正在開啟 7z……";
+        loadFontURLStatus.textContent = "Opening 7z...";
         archive = await Archive.open(file);
 
         // List archive contents without extracting everything
-        loadFontURLStatus.textContent = "正在讀取 7z 目錄……";
+        loadFontURLStatus.textContent = "Reading 7z directory...";
         const entries = await archive.getFilesArray();
 
         const fontEntries = entries.filter(entry => {
@@ -138,7 +148,7 @@ async function load7z(file, fileName = "遠端 7z") {
         });
 
         if (fontEntries.length === 0) {
-            throw new Error("7z 中找不到支援的字體檔案");
+            throw new Error("No supported font files found in 7z");
         }
 
         // Check total font size
@@ -147,14 +157,14 @@ async function load7z(file, fileName = "遠端 7z") {
         }, 0);
 
         if (totalSize > maxExtractedSize) {
-            throw new Error("解壓縮後的字體總大小超過 500 MB");
+            throw new Error("Total uncompressed font size exceeds 500 MB");
         }
 
         let loadedCount = 0;
 
         for (const entry of fontEntries) {
             loadFontURLStatus.textContent =
-                `正在解壓縮：${entry.file.name}`;
+                `Extracting: ${entry.file.name}`;
             const fontFile = await entry.file.extract();
 
             const fontName = fontFile.name.replace(
@@ -170,7 +180,7 @@ async function load7z(file, fileName = "遠端 7z") {
 
             if (!loaded) {
                 throw new Error(
-                    `字體載入失敗或已存在：${fontName}`
+                    `Font loading failed or already exists: ${fontName}`
                 );
             }
 
@@ -190,12 +200,15 @@ async function load7z(file, fileName = "遠端 7z") {
     }
 }
 
-// Upload fonts
+// ==========================================
+// Event Listeners
+// ==========================================
 
+// Upload fonts
 fontUpload.addEventListener("change", async (event) => {
     const files = Array.from(event.target.files);
 
-    loadFontURLStatus.textContent = "正在載入……";
+    loadFontURLStatus.textContent = "Loading...";
 
     try {
         for (const file of files) {
@@ -211,15 +224,15 @@ fontUpload.addEventListener("change", async (event) => {
                 const loaded = await loadFont(file, fontName, file);
 
                 if (!loaded) {
-                    throw new Error(`字體載入失敗或已存在：${fontName}`);
+                    throw new Error(`Font loading failed or already exists: ${fontName}`);
                 }
             }
         }
 
-        loadFontURLStatus.textContent = "檔案處理完成！";
+        loadFontURLStatus.textContent = "File processing complete!";
 
     } catch (error) {
-        loadFontURLStatus.textContent = `載入失敗：${error.message}`;
+        loadFontURLStatus.textContent = `Load failed: ${error.message}`;
 
         console.error("Failed to upload font:", error);
     }
@@ -228,19 +241,11 @@ fontUpload.addEventListener("change", async (event) => {
 });
 
 // Load font from URL
-
-const fontURL = document.getElementById("font-url");
-const loadFontURLButton = document.getElementById("load-font-url");
-const loadFontURLStatus = document.getElementById("font-url-status");
-
-const downloadProxy =
-    "https://nodals-files-downloader.pages.dev/api/download";
-
 loadFontURLButton.addEventListener("click", async () => {
     const url = fontURL.value.trim();
 
     if (!url) {
-        loadFontURLStatus.textContent = "請先輸入字體下載地址";
+        loadFontURLStatus.textContent = "Please enter a font download URL first";
         return;
     }
 
@@ -251,7 +256,7 @@ loadFontURLButton.addEventListener("click", async () => {
             parsedURL.protocol !== "https:" &&
             parsedURL.protocol !== "http:"
         ) {
-            throw new Error("不支援的網址格式");
+            throw new Error("Unsupported URL format");
         }
 
         const fileName = decodeURIComponent(
@@ -259,9 +264,9 @@ loadFontURLButton.addEventListener("click", async () => {
         );
 
         const fontName =
-            fileName.replace(/\.[^/.]+$/, "") || "遠端字體";
+            fileName.replace(/\.[^/.]+$/, "") || "Remote Font";
 
-        loadFontURLStatus.textContent = "正在載入……";
+        loadFontURLStatus.textContent = "Loading...";
         loadFontURLButton.disabled = true;
 
         // Use the proxy for supported GitHub hosts.
@@ -337,10 +342,10 @@ loadFontURLButton.addEventListener("click", async () => {
                 ).toFixed(1);
 
                 loadFontURLStatus.textContent =
-                    `下載中：${downloaded} / ${totalMB} MiB（${percentage}%）`;
+                    `Downloading: ${downloaded} / ${totalMB} MiB (${percentage}%)`;
             } else {
                 loadFontURLStatus.textContent =
-                    `下載中：已接收 ${downloaded} MiB`;
+                    `Downloading: Received ${downloaded} MiB`;
             }
         }
 
@@ -352,7 +357,7 @@ loadFontURLButton.addEventListener("click", async () => {
         if (/\.zip$/i.test(fileName)) {
             await loadZip(blob, fileName);
 
-            loadFontURLStatus.textContent = "ZIP 檔案處理完成！";
+            loadFontURLStatus.textContent = "ZIP file processing complete!";
             fontURL.value = "";
             return;
         }
@@ -360,15 +365,15 @@ loadFontURLButton.addEventListener("click", async () => {
         const loaded = await loadFont(blob, fontName);
 
         if (!loaded) {
-            throw new Error("字體載入失敗或已經存在");
+            throw new Error("Font loading failed or already exists");
         }
 
-        loadFontURLStatus.textContent = "字體載入成功！";
+        loadFontURLStatus.textContent = "Font loaded successfully!";
         fontURL.value = "";
 
     } catch (error) {
         loadFontURLStatus.textContent =
-            `載入失敗：${error.message}`;
+            `Load failed: ${error.message}`;
 
         console.error("Failed to load remote font:", error);
 
@@ -377,13 +382,16 @@ loadFontURLButton.addEventListener("click", async () => {
     }
 });
 
-// Update font list
+// ==========================================
+// UI Updates and Interactions
+// ==========================================
 
+// Update font list
 function updateFontList() {
     fontList.replaceChildren();
 
     if (loadedFonts.length === 0) {
-        fontList.textContent = "尚未載入字體";
+        fontList.textContent = "No fonts loaded yet";
         return;
     }
 
@@ -396,7 +404,7 @@ function updateFontList() {
 
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-font";
-        deleteButton.textContent = "刪除";
+        deleteButton.textContent = "Delete";
         deleteButton.dataset.fontName = font.name;
 
         item.appendChild(name);
@@ -407,7 +415,6 @@ function updateFontList() {
 }
 
 // Delete loaded font
-
 fontList.addEventListener("click", event => {
     if (!event.target.matches(".delete-font")) {
         return;
@@ -436,7 +443,6 @@ fontList.addEventListener("click", event => {
 });
 
 // Update font selectors
-
 function updateFontSelects() {
     document.querySelectorAll(".font-select").forEach(select => {
         const selectedFont = select.value;
@@ -445,7 +451,7 @@ function updateFontSelects() {
 
         const defaultOption = document.createElement("option");
         defaultOption.value = "";
-        defaultOption.textContent = "請選擇字體";
+        defaultOption.textContent = "Select a font";
         select.appendChild(defaultOption);
 
         loadedFonts.forEach(font => {
@@ -462,7 +468,6 @@ function updateFontSelects() {
 }
 
 // Update font preview
-
 function updatePreview() {
     const previewArea = document.getElementById("preview-area");
     const editorBlocks = document.querySelectorAll(".editor-block");
@@ -491,7 +496,6 @@ function updatePreview() {
 }
 
 // Listen for editor changes
-
 document.addEventListener("input", event => {
     const target = event.target;
     const block = target.closest(".editor-block");
@@ -547,11 +551,7 @@ document.addEventListener("change", event => {
 
 // Add editor block
 
-const addBlockButton = document.getElementById("add-block");
-const editorBlocks = document.getElementById("editor-blocks");
-
 // Create delete buttons
-
 function updateDeleteButtons() {
     document.querySelectorAll(".editor-block").forEach(block => {
         let deleteButton = block.querySelector(".delete-block");
@@ -559,7 +559,7 @@ function updateDeleteButtons() {
         if (!deleteButton) {
             deleteButton = document.createElement("button");
             deleteButton.className = "delete-block";
-            deleteButton.textContent = "刪除區塊";
+            deleteButton.textContent = "Delete Block";
 
             block.appendChild(deleteButton);
         }
@@ -567,11 +567,9 @@ function updateDeleteButtons() {
 }
 
 // Add initial delete button
-
 updateDeleteButtons();
 
 // Add new editor block
-
 addBlockButton.addEventListener("click", () => {
     const newBlock = document.querySelector(".editor-block").cloneNode(true);
 
@@ -582,15 +580,14 @@ addBlockButton.addEventListener("click", () => {
     newBlock.querySelector(".font-weight-number").value = "400";
     newBlock.querySelector("textarea").value = "";
 
-    editorBlocks.appendChild(newBlock);
+    editorBlocksContainer.appendChild(newBlock);
 
     updateFontSelects();
     updatePreview();
 });
 
 // Delete editor block
-
-editorBlocks.addEventListener("click", event => {
+editorBlocksContainer.addEventListener("click", event => {
     if (event.target.matches(".delete-block")) {
         const blocks = document.querySelectorAll(".editor-block");
 
