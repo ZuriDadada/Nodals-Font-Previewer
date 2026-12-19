@@ -1,17 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nodals Font</title>
-    <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/@vp-tw/cjk-web-fonts-taipei-sans-tc@0.0.1/dist/index.css"
-    >
-    <link
-    rel="stylesheet"
-    href="https://nodals.ccwu.cc/base.css"
-    >
+    <title>Nodals Font Previewer</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vp-tw/cjk-web-fonts-taipei-sans-tc@0.0.1/dist/index.css">
+    <link rel="stylesheet" href="https://nodals.ccwu.cc/base.css">
     <link rel="stylesheet" href="/style.css?v=0.3">
 </head>
 
@@ -22,9 +16,9 @@
     </header>
 
     <main>
-        <!-- 字體管理區 -->
+        <!-- Font Manager -->
         <section id="font-manager">
-            <h2>字體管理</h2>
+            <h2>Font Manager</h2>
 
             <div class="font-upload-control">
                 <input
@@ -39,30 +33,30 @@
                 <input
                     type="url"
                     id="font-url"
-                    placeholder="請輸入字體下載地址……"
+                    placeholder="Enter font download URL..."
                 >
-                <button id="load-font-url">載入字體</button>
+                <button id="load-font-url">Load Font</button>
             </div>
 
             <p id="font-url-status" aria-live="polite"></p>
 
             <div id="font-list">
-                尚未載入字體
+                No fonts loaded yet
             </div>
         </section>
 
-        <!-- 文本編輯區 -->
+        <!-- Text Editor -->
         <section id="editor">
-            <h2>文本編輯</h2>
+            <h2>Text Editor</h2>
 
             <div id="editor-blocks">
                 <div class="editor-block">
-                    <label>選擇字體：</label>
+                    <label>Font:</label>
                     <select class="font-select">
-                        <option value="">請選擇字體</option>
+                        <option value="">Select a font</option>
                     </select>
                     
-                    <label>字級：</label>
+                    <label>Size:</label>
                     <div class="slider-control">
                         <input
                             type="range"
@@ -83,7 +77,7 @@
                         <span>px</span>
                     </div>
 
-                    <label>字重：</label>
+                    <label>Weight:</label>
                     <div class="slider-control">
                         <input
                             type="range"
@@ -103,27 +97,25 @@
                         >
                     </div>
 
-                    <label>輸入文本：</label>
-                    <textarea placeholder="請輸入預覽文字……"></textarea>
+                    <label>Text:</label>
+                    <textarea placeholder="Enter preview text..."></textarea>
                 </div>
             </div>
 
-            <button id="add-block">新增文本區塊</button>
+            <button id="add-block">Add Text Block</button>
         </section>
 
-        <!-- 預覽區 -->
+        <!-- Font Preview -->
         <section id="preview">
-            <h2>字體預覽</h2>
+            <h2>Font Preview</h2>
 
             <div id="preview-area">
-                預覽內容將顯示於此
+                Preview content will appear here
             </div>
         </section>
     </main>
 
-    <script
-        src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
-    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
     <script type="module" src="/app.js?v=0.3"></script>
 </body>
 </html>
