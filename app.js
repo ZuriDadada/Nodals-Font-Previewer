@@ -267,7 +267,7 @@ function setLanguage(lang) {
     currentLang = lang;
     document.documentElement.lang = lang;
 
-    // Update text content
+    // Update static text content
     document.querySelectorAll("[data-i18n]").forEach(element => {
         const key = element.getAttribute("data-i18n");
         if (translations[lang][key]) {
@@ -283,8 +283,9 @@ function setLanguage(lang) {
         }
     });
 
-    // Update dynamically generated elements (like font list delete buttons)
-    updateFontList(); 
+    // Update ALL dynamic elements: Font List AND Delete Buttons
+    updateFontList();
+    updateDeleteButtons();
 }
 
 // Language selector event listener
