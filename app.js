@@ -21,260 +21,11 @@ const languageSelector = document.getElementById("language-selector");
 const loadedFonts = [];
 const downloadProxy = "https://nodals-files-downloader.pages.dev/api/download";
 
-// ==========================================
-// 2. Internationalization (i18n) Dictionary
-// ==========================================
-const translations = {
-    en: {
-        headerSubtitle: "Font Previewer",
-        languageLabel: "Language:",
-        fontManagerTitle: "Font Manager",
-        urlPlaceholder: "Enter font download URL...",
-        loadFontButton: "Load Font",
-        noFontsLoaded: "No fonts loaded yet",
-        textEditorTitle: "Text Editor",
-        fontLabel: "Font:",
-        selectFontOption: "Select a font",
-        sizeLabel: "Size:",
-        weightLabel: "Weight:",
-        textLabel: "Text:",
-        textPlaceholder: "Enter preview text...",
-        addBlockButton: "Add Text Block",
-        fontPreviewTitle: "Font Preview",
-        previewAreaPlaceholder: "Preview content will appear here",
-        deleteBlock: "Delete Block",
-        deleteFont: "Delete",
-        statusLoading: "Loading...",
-        statusProcessingComplete: "File processing complete!",
-        statusLoadFailed: "Load failed: ",
-        statusZipComplete: "ZIP file processing complete!",
-        statusFontLoaded: "Font loaded successfully!",
-        statusOpening7z: "Opening 7z...",
-        statusReading7z: "Reading 7z directory...",
-        statusExtracting: "Extracting: ",
-        statusDownloading: "Downloading: ",
-        statusReceived: "Downloading: Received ",
-        errorZipExceeds: "ZIP file exceeds 100 MB",
-        errorNoFontInZip: "No supported font files found in ZIP",
-        errorUncompressedExceeds: "Total uncompressed font size exceeds 500 MB",
-        errorLoadFailedExists: "Font loading failed or already exists: ",
-        error7zExceeds: "7z file exceeds 100 MB",
-        errorNoFontIn7z: "No supported font files found in 7z",
-        errorUnsupportedURL: "Unsupported URL format",
-        errorEnterUrlFirst: "Please enter a font download URL first",
-        errorFontLoadFailed: "Font loading failed or already exists"
-    },
-    "zh-Hans": {
-        headerSubtitle: "字体预览器",
-        languageLabel: "语言：",
-        fontManagerTitle: "字体管理",
-        urlPlaceholder: "请输入字体下载地址……",
-        loadFontButton: "加载字体",
-        noFontsLoaded: "尚未加载字体",
-        textEditorTitle: "文本编辑",
-        fontLabel: "选择字体：",
-        selectFontOption: "请选择字体",
-        sizeLabel: "字级：",
-        weightLabel: "字重：",
-        textLabel: "输入文本：",
-        textPlaceholder: "请输入预览文字……",
-        addBlockButton: "新增文本区块",
-        fontPreviewTitle: "字体预览",
-        previewAreaPlaceholder: "预览内容将显示于此",
-        deleteBlock: "删除区块",
-        deleteFont: "删除",
-        statusLoading: "正在加载……",
-        statusProcessingComplete: "文件处理完成！",
-        statusLoadFailed: "加载失败：",
-        statusZipComplete: "ZIP 文件处理完成！",
-        statusFontLoaded: "字体加载成功！",
-        statusOpening7z: "正在开启 7z……",
-        statusReading7z: "正在读取 7z 目录……",
-        statusExtracting: "正在解压缩：",
-        statusDownloading: "下载中：",
-        statusReceived: "下载中：已接收 ",
-        errorZipExceeds: "ZIP 文件超过 100 MB",
-        errorNoFontInZip: "ZIP 中找不到支持的字型文件",
-        errorUncompressedExceeds: "解压缩后的字体总大小超过 500 MB",
-        errorLoadFailedExists: "字体加载失败或已存在：",
-        error7zExceeds: "7z 文件超过 100 MB",
-        errorNoFontIn7z: "7z 中找不到支持的字型文件",
-        errorUnsupportedURL: "不支持的网址格式",
-        errorEnterUrlFirst: "请先输入字体下载地址",
-        errorFontLoadFailed: "字体加载失败或已经存在"
-    },
-    "zh-Hant": {
-        headerSubtitle: "字型預覽器",
-        languageLabel: "語言：",
-        fontManagerTitle: "字型管理",
-        urlPlaceholder: "請輸入字型下載地址……",
-        loadFontButton: "載入字型",
-        noFontsLoaded: "尚未載入字型",
-        textEditorTitle: "文本編輯",
-        fontLabel: "選擇字型：",
-        selectFontOption: "請選擇字型",
-        sizeLabel: "字級：",
-        weightLabel: "字重：",
-        textLabel: "輸入文本：",
-        textPlaceholder: "請輸入預覽文字……",
-        addBlockButton: "新增文本區塊",
-        fontPreviewTitle: "字型預覽",
-        previewAreaPlaceholder: "預覽內容將顯示於此",
-        deleteBlock: "刪除區塊",
-        deleteFont: "刪除",
-        statusLoading: "正在載入……",
-        statusProcessingComplete: "檔案處理完成！",
-        statusLoadFailed: "載入失敗：",
-        statusZipComplete: "ZIP 檔案處理完成！",
-        statusFontLoaded: "字型載入成功！",
-        statusOpening7z: "正在開啟 7z……",
-        statusReading7z: "正在讀取 7z 目錄……",
-        statusExtracting: "正在解壓縮：",
-        statusDownloading: "下載中：",
-        statusReceived: "下載中：已接收 ",
-        errorZipExceeds: "ZIP 檔案超過 100 MB",
-        errorNoFontInZip: "ZIP 中找不到支援的字型檔案",
-        errorUncompressedExceeds: "解壓縮後的字型總大小超過 500 MB",
-        errorLoadFailedExists: "字型載入失敗或已存在：",
-        error7zExceeds: "7z 檔案超過 100 MB",
-        errorNoFontIn7z: "7z 中找不到支援的字型檔案",
-        errorUnsupportedURL: "不支援的網址格式",
-        errorEnterUrlFirst: "請先輸入字型下載地址",
-        errorFontLoadFailed: "字型載入失敗或已經存在"
-    },
-    ru: {
-        headerSubtitle: "Предпросмотр шрифтов",
-        languageLabel: "Язык:",
-        fontManagerTitle: "Менеджер шрифтов",
-        urlPlaceholder: "Введите URL для загрузки шрифта...",
-        loadFontButton: "Загрузить шрифт",
-        noFontsLoaded: "Шрифты еще не загружены",
-        textEditorTitle: "Текстовый редактор",
-        fontLabel: "Шрифт:",
-        selectFontOption: "Выберите шрифт",
-        sizeLabel: "Размер:",
-        weightLabel: "Насыщенность:",
-        textLabel: "Текст:",
-        textPlaceholder: "Введите текст для предпросмотра...",
-        addBlockButton: "Добавить текстовый блок",
-        fontPreviewTitle: "Предпросмотр шрифта",
-        previewAreaPlaceholder: "Здесь появится содержимое для предпросмотра",
-        deleteBlock: "Удалить блок",
-        deleteFont: "Удалить",
-        statusLoading: "Загрузка...",
-        statusProcessingComplete: "Обработка файла завершена!",
-        statusLoadFailed: "Ошибка загрузки: ",
-        statusZipComplete: "Обработка ZIP-файла завершена!",
-        statusFontLoaded: "Шрифт успешно загружен!",
-        statusOpening7z: "Открытие 7z...",
-        statusReading7z: "Чтение каталога 7z...",
-        statusExtracting: "Извлечение: ",
-        statusDownloading: "Загрузка: ",
-        statusReceived: "Загрузка: Получено ",
-        errorZipExceeds: "ZIP-файл превышает 100 МБ",
-        errorNoFontInZip: "В ZIP не найдены поддерживаемые файлы шрифтов",
-        errorUncompressedExceeds: "Общий размер распакованных шрифтов превышает 500 МБ",
-        errorLoadFailedExists: "Ошибка загрузки шрифта или он уже существует: ",
-        error7zExceeds: "7z-файл превышает 100 МБ",
-        errorNoFontIn7z: "В 7z не найдены поддерживаемые файлы шрифтов",
-        errorUnsupportedURL: "Неподдерживаемый формат URL",
-        errorEnterUrlFirst: "Пожалуйста, сначала введите URL для загрузки шрифта",
-        errorFontLoadFailed: "Ошибка загрузки шрифта или он уже существует"
-    },
-    de: {
-        headerSubtitle: "Schriftvorschau",
-        languageLabel: "Sprache:",
-        fontManagerTitle: "Schriftarten-Manager",
-        urlPlaceholder: "Geben Sie die Download-URL der Schriftart ein...",
-        loadFontButton: "Schriftart laden",
-        noFontsLoaded: "Noch keine Schriftarten geladen",
-        textEditorTitle: "Texteditor",
-        fontLabel: "Schriftart:",
-        selectFontOption: "Schriftart auswählen",
-        sizeLabel: "Größe:",
-        weightLabel: "Gewicht:",
-        textLabel: "Text:",
-        textPlaceholder: "Geben Sie den Vorschautext ein...",
-        addBlockButton: "Textblock hinzufügen",
-        fontPreviewTitle: "Schriftvorschau",
-        previewAreaPlaceholder: "Der Vorschauinhalt wird hier angezeigt",
-        deleteBlock: "Block löschen",
-        deleteFont: "Löschen",
-        statusLoading: "Wird geladen...",
-        statusProcessingComplete: "Dateiverarbeitung abgeschlossen!",
-        statusLoadFailed: "Laden fehlgeschlagen: ",
-        statusZipComplete: "ZIP-Dateiverarbeitung abgeschlossen!",
-        statusFontLoaded: "Schriftart erfolgreich geladen!",
-        statusOpening7z: "7z wird geöffnet...",
-        statusReading7z: "7z-Verzeichnis wird gelesen...",
-        statusExtracting: "Wird extrahiert: ",
-        statusDownloading: "Wird heruntergeladen: ",
-        statusReceived: "Wird heruntergeladen: Empfangen ",
-        errorZipExceeds: "ZIP-Datei überschreitet 100 MB",
-        errorNoFontInZip: "Keine unterstützten Schriftartendateien in ZIP gefunden",
-        errorUncompressedExceeds: "Die Gesamtgröße der entpackten Schriftarten überschreitet 500 MB",
-        errorLoadFailedExists: "Schriftart konnte nicht geladen werden oder existiert bereits: ",
-        error7zExceeds: "7z-Datei überschreitet 100 MB",
-        errorNoFontIn7z: "Keine unterstützten Schriftartendateien in 7z gefunden",
-        errorUnsupportedURL: "Nicht unterstütztes URL-Format",
-        errorEnterUrlFirst: "Bitte geben Sie zuerst eine Download-URL für die Schriftart ein",
-        errorFontLoadFailed: "Schriftart konnte nicht geladen werden oder existiert bereits"
-    },
-    ko: {
-        headerSubtitle: "글꼴 미리보기",
-        languageLabel: "언어:",
-        fontManagerTitle: "글꼴 관리자",
-        urlPlaceholder: "글꼴 다운로드 주소를 입력하십시오...",
-        loadFontButton: "글꼴 불러오기",
-        noFontsLoaded: "아직 불러온 글꼴이 없습니다",
-        textEditorTitle: "텍스트 편집기",
-        fontLabel: "글꼴:",
-        selectFontOption: "글꼴을 선택하십시오",
-        sizeLabel: "크기:",
-        weightLabel: "굵기:",
-        textLabel: "텍스트:",
-        textPlaceholder: "미리보기 텍스트를 입력하십시오...",
-        addBlockButton: "텍스트 블록 추가",
-        fontPreviewTitle: "글꼴 미리보기",
-        previewAreaPlaceholder: "미리보기 내용이 여기에 표시됩니다",
-        deleteBlock: "블록 삭제",
-        deleteFont: "삭제",
-        statusLoading: "불러오는 중...",
-        statusProcessingComplete: "파일 처리가 완료되었습니다!",
-        statusLoadFailed: "불러오기 실패: ",
-        statusZipComplete: "ZIP 파일 처리가 완료되었습니다!",
-        statusFontLoaded: "글꼴이 성공적으로 불러와졌습니다!",
-        statusOpening7z: "7z 파일을 여는 중...",
-        statusReading7z: "7z 디렉터리를 읽는 중...",
-        statusExtracting: "압축 해제 중: ",
-        statusDownloading: "다운로드 중: ",
-        statusReceived: "다운로드 중: 수신됨 ",
-        errorZipExceeds: "ZIP 파일이 100MB를 초과합니다",
-        errorNoFontInZip: "ZIP에서 지원되는 글꼴 파일을 찾을 수 없습니다",
-        errorUncompressedExceeds: "압축 해제된 글꼴의 총 크기가 500MB를 초과합니다",
-        errorLoadFailedExists: "글꼴 불러오기 실패 또는 이미 존재함: ",
-        error7zExceeds: "7z 파일이 100MB를 초과합니다",
-        errorNoFontIn7z: "7z에서 지원되는 글꼴 파일을 찾을 수 없습니다",
-        errorUnsupportedURL: "지원되지 않는 URL 형식",
-        errorEnterUrlFirst: "먼저 글꼴 다운로드 주소를 입력하십시오",
-        errorFontLoadFailed: "글꼴 불러오기 실패 또는 이미 존재함"
-    }
-};
-
 let currentLang = "en";
 
 // Function to apply translations with persistence
 function setLanguage(lang) {
     currentLang = lang;
-
-    const langMap = {
-        "zh-Hans": "zh-Hans",
-        "zh-Hant": "zh-Hant",
-        "ko": "ko-KR",
-        "ru": "ru-RU",
-        "de": "de-DE",
-        "en": "en-US"
-    };
 
     document.documentElement.lang = langMap[lang] || "en-US";
 
@@ -308,7 +59,7 @@ languageSelector.addEventListener("change", (event) => {
 });
 
 // ==========================================
-// 3. Core Functions
+// 2. Core Functions
 // ==========================================
 
 // Font Manager
@@ -456,7 +207,7 @@ async function load7z(file, fileName = "Remote 7z") {
 }
 
 // ==========================================
-// 4. Event Listeners
+// 3. Event Listeners
 // ==========================================
 
 // Upload fonts
@@ -589,7 +340,7 @@ loadFontURLButton.addEventListener("click", async () => {
 });
 
 // ==========================================
-// 5. UI Updates and Interactions
+// 4. UI Updates and Interactions
 // ==========================================
 
 // Update font list
