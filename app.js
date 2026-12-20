@@ -262,10 +262,50 @@ const translations = {
 
 let currentLang = "en";
 
-// Function to apply translations
+// Function to apply translations with persistence
 function setLanguage(lang) {
     currentLang = lang;
-    document.documentElement.lang = lang;
+    
+    // Define a clear mapping for HTML lang attributes (BCP47 standard)
+    const langMap = {
+        "zh-Hans": "zh-CN",
+        "zh-Hant": "zh-TW",
+        "ko": "ko-KR",
+        "ru": "ru-RU",
+        "de": "de-DE",
+        "en": "en-US"
+    };
+
+    // Set the html lang attribute based on the map, defaulting to en-US if not found
+    document.documentElement.lang = langMap[lang] || "en-US";
+
+    // Update static text content
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+        const key = element.getAttribute("data-i18n");
+        if (translations[lang][key]) {
+            element.textContent = translations[lang][key];
+        }
+    });
+
+    // Update placeholders
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+        const key = element.getAttribute("data-i18n-placeholder");
+        if (translations[lang][key]) {
+            element.placeholder = translations[lang][key];
+        }
+    });
+
+    // Update ALL dynamic elements: Font List AND Delete Buttons
+    updateFontList();       
+    updateDeleteButtons();  
+
+    // Save preference to localStorage
+    try {
+        localStorage.setItem("nodals-font-previewer-language", lang);
+    } catch (error) {
+        console.warn("Could not save language preference:", error);
+    }
+}
 
     // Update static text content
     document.querySelectorAll("[data-i18n]").forEach(element => {
@@ -759,5 +799,50 @@ editorBlocksContainer.addEventListener("click", event => {
     }
 });
 
-// Initialize default language
-setLanguage("en");
+// Get initial language from storage or browser settings
+function getInitialLanguage() {
+    // 1. Try saved preference
+    try {
+        const saved = localStorage.getItem("nodals-font-previewer-language");
+        if (saved && translations[saved]) {
+            return saved;
+        }
+    } catch (error) {
+        console.warn("Could not read language preference:", error);
+    }
+
+    // 2. Detect from browser language
+    const browserLang = navigator.language.toLowerCase();
+
+    // Simplified Chinese detection
+    if (browserLang.startsWith("zh")) {
+        // Traditional Chinese regions: Taiwan, Hong Kong, Macau
+        if (
+            browserLang.includes("tw") ||
+            browserLang.includes("hk") ||
+            browserLang.includes("mo") ||
+            browserLang.includes("hant")
+        ) {
+            return "zh-Hant";
+        }
+        // Default to Simplified for other zh variants (e.g., CN, SG)
+        return "zh-Hans";
+    }
+
+    // Russian
+    if (browserLang.startsWith("ru")) return "ru";
+
+    // German
+    if (browserLang.startsWith("de")) return "de";
+
+    // Korean
+    if (browserLang.startsWith("ko")) return "ko";
+
+    // Fallback to English
+    return "en";
+}
+
+// Initialize on load
+const initialLang = getInitialLanguage();
+languageSelector.value = initialLang; // Sync dropdown UI
+setLanguage(initialLang);             // Apply translations
