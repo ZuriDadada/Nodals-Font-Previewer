@@ -715,12 +715,15 @@ function updateDeleteButtons() {
     document.querySelectorAll(".editor-block").forEach(block => {
         let deleteButton = block.querySelector(".delete-block");
 
+        // If button doesn't exist, create it
         if (!deleteButton) {
             deleteButton = document.createElement("button");
             deleteButton.className = "delete-block";
-            deleteButton.textContent = translations[currentLang].deleteBlock;
             block.appendChild(deleteButton);
         }
+
+        // ALWAYS update the text content, regardless of whether we just created it or not
+        deleteButton.textContent = translations[currentLang].deleteBlock;
     });
 }
 
