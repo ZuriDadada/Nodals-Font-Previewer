@@ -1,4 +1,5 @@
 import { Archive } from "./libarchive.js";
+import { translations, langMap } from "./i18n.js";
 
 Archive.init({
     workerUrl: "/worker/bundle.js"
