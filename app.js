@@ -307,27 +307,6 @@ function setLanguage(lang) {
     }
 }
 
-    // Update static text content
-    document.querySelectorAll("[data-i18n]").forEach(element => {
-        const key = element.getAttribute("data-i18n");
-        if (translations[lang][key]) {
-            element.textContent = translations[lang][key];
-        }
-    });
-
-    // Update placeholders
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
-        const key = element.getAttribute("data-i18n-placeholder");
-        if (translations[lang][key]) {
-            element.placeholder = translations[lang][key];
-        }
-    });
-
-    // Update ALL dynamic elements: Font List AND Delete Buttons
-    updateFontList();
-    updateDeleteButtons();
-}
-
 // Language selector event listener
 languageSelector.addEventListener("change", (event) => {
     setLanguage(event.target.value);
