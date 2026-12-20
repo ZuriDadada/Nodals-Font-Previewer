@@ -267,8 +267,8 @@ function setLanguage(lang) {
     currentLang = lang;
 
     const langMap = {
-        "zh-Hans": "zh-CN",
-        "zh-Hant": "zh-TW",
+        "zh-Hans": "zh-Hans",
+        "zh-Hant": "zh-Hant",
         "ko": "ko-KR",
         "ru": "ru-RU",
         "de": "de-DE",
